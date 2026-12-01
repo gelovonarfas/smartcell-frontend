@@ -19,7 +19,8 @@
     var r = a.getClientRects()[0] || a.getBoundingClientRect(); // перший рядок, якщо термін переноситься
     var w = t.offsetWidth, h = t.offsetHeight;
     var vw = document.documentElement.clientWidth;
-    var left = Math.min(Math.max(EDGE, r.left), vw - w - EDGE);
+    // лівий край ніколи не виходить за екран, навіть якщо підказка ширша за нього
+    var left = Math.max(EDGE, Math.min(r.left, vw - w - EDGE));
     var below = r.bottom + GAP + h < window.innerHeight || r.top - GAP - h < 0;
     var top = below ? r.bottom + GAP : r.top - GAP - h;
     t.style.left = (left + window.scrollX) + 'px';
