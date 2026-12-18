@@ -310,6 +310,11 @@ a.sc-dsvc__link {
     transform: translate(calc(var(--grid-gap) / 2), calc(var(--grid-gap) / 2)) rotate(45deg);
   }
   .sc-dsvc__tile[aria-expanded="false"]:hover { background: var(--muted); }
+  /* Плитка-посилання (без aria-expanded) — той самий відгук (2026-12-17: на хабі його не було) */
+  a.sc-dsvc__tile--link:hover .sc-dsvc__arrow svg {
+    transform: translate(calc(var(--grid-gap) / 2), calc(var(--grid-gap) / 2)) rotate(45deg);
+  }
+  a.sc-dsvc__tile--link:hover { background: var(--muted); }
   a.sc-dsvc__link:hover { text-decoration: none; }
 }
 

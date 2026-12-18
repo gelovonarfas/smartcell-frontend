@@ -104,11 +104,14 @@
     [
       ['.sc-neo__image', '.sc-neo__frame', '--neo-parallax'],
       ['.sc-consult__image', '.sc-consult', '--consult-parallax'],
-      ['.sc-dconsult__image', '.sc-dconsult', '--dconsult-parallax'] /* страница напрямку (2026-10-06) */
+      ['.sc-dconsult__image', '.sc-dconsult', '--dconsult-parallax'], /* страница напрямку (2026-10-06) */
+      ['.sc-lwindow__media', '.sc-lwindow', '--lwindow-parallax'] /* «Вікно в лабораторію», lab.html (2026-12-16) */
     ].forEach(function (pair) {
-      var img = document.querySelector(pair[0]);
-      var frame = document.querySelector(pair[1]);
-      if (!img || !frame) return;
+      /* Кадрів одного типу на сторінці може бути кілька (лабораторія: банер FC365 і CTA
+         внизу — обидва sc-dconsult, 2026-12-16), тому кожна рамка зі своїм кадром */
+      Array.prototype.forEach.call(document.querySelectorAll(pair[1]), function (frame) {
+      var img = frame.matches(pair[0]) ? frame : frame.querySelector(pair[0]);
+      if (!img) return;
       var shift = parseFloat(getComputedStyle(img).getPropertyValue(pair[2])) || 80;
       gsap.fromTo(img,
         { y: -shift },
@@ -122,6 +125,7 @@
             scrub: true
           }
         });
+      });
     });
 
     /* ---------- Появление секций: заголовок, затем содержимое ----------

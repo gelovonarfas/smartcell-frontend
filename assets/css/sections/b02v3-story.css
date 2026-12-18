@@ -644,6 +644,30 @@
   flex-direction: column;
   gap: var(--sc-space-1);
 }
+/* Буллет списку (2026-12-17): той самий маленький квадрат, що в прозі розділів (sc-direction-tabs.css,
+   2026-10-29), замість системної крапки. На світлому — blue/700; на темній смузі (inverse) він
+   зливався б із фоном, тому там blue/300. Нумеровані списки — без змін. */
+.sc-story__part > ul:not([class]) {
+  --story-bullet: var(--sc-blue-700);
+  padding-inline-start: 0;
+  list-style: none;
+}
+[data-theme="inverse"] .sc-story__part > ul:not([class]) { --story-bullet: var(--sc-blue-300); }
+.sc-story__part > ul:not([class]) > li {
+  --sc-bullet-w: var(--sc-space-2);
+  --sc-bullet-h: var(--sc-space-2);
+  position: relative;
+  padding-inline-start: calc(var(--sc-bullet-w) + var(--card-gap));
+}
+.sc-story__part > ul:not([class]) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc((var(--p-lh) - var(--sc-bullet-h)) / 2);
+  inline-size: var(--sc-bullet-w);
+  block-size: var(--sc-bullet-h);
+  background: var(--story-bullet);
+}
 .sc-story__part > p strong { font-weight: var(--sc-weight-bold); }
 /* Посилання в тексті (2026-11-04): як в описі напрямку, але на темній смузі —
    --foreground тут світлий (data-theme="inverse"), тому без системного синього/фіолетового.
@@ -666,3 +690,122 @@
 .sc-story__part > .wp-block-embed,
 .sc-story__part > figure { margin: 0; inline-size: 100%; max-inline-size: var(--sc-measure); }
 .sc-story__part iframe { display: block; inline-size: 100%; aspect-ratio: 16 / 9; block-size: auto; border: 0; background: var(--muted); }
+
+/* ---------- Статті з частин «підпис · фраза · wysiwyg» (лабораторія, дослідження, 2026-12-16) ----------
+   Шаблон виводить поле title двічі: фразою зліва і H2 частини. На широкому екрані H2
+   приховуємо візуально (його видно зліва), вужче 1024 зачіпки немає — H2 видно в статті.
+   Решта — голі теги редактора, як віддає WordPress: цитата, таблиця, фото з підписом,
+   галерея, посилання-файл із мініатюрою. */
+.sc-story {
+  --story-fine: var(--sc-neutral-600);   /* дрібний текст на світлому — контраст ≥ 4.5 */
+  --story-thumb-w: var(--sc-space-16);    /* 64: мініатюра скану біля посилання */
+}
+.sc-story[data-theme="inverse"] { --story-fine: var(--muted-foreground); }
+
+.sc-story__part-title { margin: 0; max-inline-size: var(--sc-measure); }
+@media (min-width: 1024px) {
+  .sc-story__part-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Підзаголовок усередині частини (колишній окремий блок, напр. «Публікації») */
+.sc-story__part > h2:not([class]) { margin-block-start: var(--sc-space-8); }
+.sc-story__part > h3 + p,
+.sc-story__part > h3 + ul,
+.sc-story__part > h3 + ol { margin-block-start: calc(var(--sc-space-4) - var(--sc-space-8)); }
+.sc-story__part > ul li strong,
+.sc-story__part > ol li strong { font-weight: var(--sc-weight-bold); }
+.sc-story__part > ul em,
+.sc-story__part > ol em { color: var(--story-fine); }
+
+/* Цитата — як .sc-story__quote: лінія зліва, текст кеглем h3, підпис приглушений */
+.sc-story__part > blockquote {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-lg);
+  max-inline-size: var(--sc-measure);
+  padding-inline: var(--sc-space-5);
+  border-inline-start: var(--sc-line) solid var(--border);
+  font: var(--h3-weight) var(--h3-size) / var(--h3-lh) var(--font-headings);
+  letter-spacing: var(--h3-ls);
+}
+.sc-story__part > blockquote p { margin: 0; }
+.sc-story__part > blockquote p strong { font-weight: var(--sc-weight-bold); }
+.sc-story__part > blockquote cite {
+  font: 400 var(--p-small-size) / var(--p-small-lh) var(--font-sans);
+  font-style: normal;
+  letter-spacing: normal;
+  color: var(--story-fine);
+}
+
+/* Таблиця — як .sc-ltable: волосяні лінії, шапка капітеллю */
+.sc-story__part > table {
+  inline-size: 100%;
+  max-inline-size: var(--sc-measure);
+  border-collapse: collapse;
+  border-block-end: var(--sc-line) solid var(--border);
+  font: 400 var(--p-small-size) / var(--p-small-lh) var(--font-sans);
+}
+.sc-story__part > table caption {
+  padding-block-end: var(--sc-space-4);
+  text-align: start;
+  font: var(--h3-weight) var(--h3-size) / var(--h3-lh) var(--font-headings);
+  letter-spacing: var(--h3-ls);
+}
+.sc-story__part > table :is(th, td) {
+  padding: var(--sc-space-3) var(--sc-space-6) var(--sc-space-3) 0;
+  border-block-start: var(--hairline) solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+.sc-story__part > table thead th {
+  color: var(--story-fine);
+  font: var(--caption-weight) var(--caption-size) / var(--caption-lh) var(--font-headings);
+  letter-spacing: var(--caption-ls);
+  text-transform: uppercase;
+}
+.sc-story__part > table tbody th { font-weight: var(--sc-weight-medium); }
+
+/* Фото: квадрат на всю колонку — фото в ките завжди квадратні (правило 2026-12-16);
+   кадр іншої пропорції з редактора обрізається по центру, а не ламає ритм колонки */
+.sc-story__part > figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.sc-story__part > figure > a { display: block; }
+.sc-story__part > figure figcaption {
+  margin-block-start: var(--stack-gap-sm);
+  font: 400 var(--p-small-size) / var(--p-small-lh) var(--font-sans);
+  color: var(--story-fine);
+}
+/* Галерея — кілька кадрів в одному figure: сітка у дві колонки */
+.sc-story__part > figure:has(> :is(img, a) ~ :is(img, a)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.sc-story__part > figure > figcaption { grid-column: 1 / -1; }
+
+/* Посилання-файл із мініатюрою (скан ліцензії, лист МОЗ): <p><a download><img>Підпис</a></p> */
+.sc-story__part > p > a:has(> img) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-space-4);
+}
+.sc-story__part > p > a > img {
+  flex: none;
+  inline-size: var(--story-thumb-w);
+  block-size: auto;
+  border: var(--hairline) solid var(--border);
+}

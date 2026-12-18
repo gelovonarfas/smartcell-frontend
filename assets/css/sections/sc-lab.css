@@ -1,0 +1,2072 @@
+/* ============================================================
+   SC/Lab · модулі сторінок «Біотехнологічна лабораторія SmartCell» і «Дослідження»
+   ТЗ: Google Doc «Лабораторія і Дослідження» (дві вкладки), 2026-12-15
+   figma: сторінка «SC/Lab — Лабораторія і Дослідження» (драфт-дзеркало стенду, 2026-12-15)
+   Зависит от assets/css/tokens.css, assets/css/base.css; герой — sc-direction-hero.css,
+   FAQ — b16-faq.css, запис — sc-direction-consult.css.
+
+   ДРАФТ 2026-12-15. Мова — та сама, що в ките: плоско, кромки на всю силу (--border),
+   радіус 0, синій лише як --accent на світлому, тёмні смуги — data-theme="inverse".
+   Модулі загальні для обох сторінок, щоб Миколі було одне ACF-ремесло на дві сторінки:
+     .sc-lsec    — оболонка секції: заголовок H2 зліва, вступ справа, тіло знизу
+     .sc-lstats  — рядок цифр (герой)
+     .sc-lsteps  — нумерований ланцюжок етапів
+     .sc-lcards  — сітка карток (як таблиця B14: волосяні зазори), варіант --links
+     .sc-ltable  — таблиця (патенти, ПЛР, ліцензії)
+     .sc-lnote   — виділений блок на --accent
+     .sc-ldoc    — картка документа: скан + реквізити текстом
+     .sc-lsplit  — текст + кадр
+     .sc-lquote  — цитата з портретом
+     .sc-lteam   — сітка портретів
+     .sc-lcases  — до / після (фото кейсів чекаємо від клініки)
+     .sc-lfc     — банер Face Control 365 з формою запису на діагностику
+   Звичайний текст усередині тіла (.sc-lprose) — голими тегами, стилі за тегом.
+   ============================================================ */
+
+/* ---------- Оболонка секції ---------- */
+.sc-lsec {
+  --lsec-head-cols: 584fr 640fr; /* як B14: заголовок / вступ */
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--section-padding-y) var(--sc-pad-x);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.sc-lsec *,
+.sc-lsec *::before,
+.sc-lsec *::after { box-sizing: border-box; }
+
+/* Тепла смуга — чергування фону, як у направлень (герой --warm) */
+.sc-lsec--warm { background: var(--warm); }
+/* Біла смуга (2026-12-17): проміжний блок між світлою і темною статтями на research.html —
+   на фоні сторінки він зливався зі статтею вище. */
+.sc-lsec--white { background: var(--card); }
+
+/* Сусідні секції одного фону: друга не подвоює відступ */
+.sc-lsec:not(.sc-lsec--warm):not([data-theme]) + .sc-lsec:not(.sc-lsec--warm):not([data-theme]) { padding-block-start: 0; }
+
+.sc-lsec__head {
+  display: grid;
+  grid-template-columns: var(--lsec-head-cols);
+  gap: var(--sc-space-10);
+  align-items: start;
+}
+
+.sc-lsec__title { margin: 0; }
+
+.sc-lsec__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-lg);
+}
+
+.sc-lsec__sub { margin: 0; }
+
+/* Рядок під модулем: підсумок, пояснення дрібним */
+.sc-lsec__foot {
+  margin: 0;
+  max-inline-size: var(--sc-measure);
+  color: var(--muted-foreground);
+}
+
+/* ---------- Проза: обычный текст без классов ---------- */
+.sc-lprose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-md);
+  max-inline-size: var(--sc-measure);
+  font: 400 var(--p-size) / var(--p-lh) var(--font-sans);
+}
+
+.sc-lprose > :where(p, ul, ol, h3):not([class]) { margin: 0; }
+.sc-lprose > :where(ul, ol):not([class]) { padding-inline-start: var(--sc-space-6); }
+.sc-lprose > :where(ul, ol):not([class]) > li + li { margin-block-start: var(--sc-space-2); }
+.sc-lprose > h3:not([class]) {
+  font: var(--h3-weight) var(--h3-size) / var(--h3-lh) var(--font-headings);
+  letter-spacing: var(--h3-ls);
+}
+.sc-lprose strong { font-weight: var(--sc-weight-medium); }
+.sc-lprose a:not([class]) { color: inherit; text-underline-offset: 0.2em; }
+
+/* ---------- Смуга цифр (як B08 «Наука, не хайп» на FC365): у героя не виносимо, 2026-12-15 ---------- */
+.sc-lstats {
+  /* Ряд с переносом, а не сетка auto-fit: «3000+» кеглем stat (72) шире колонки
+     minmax(112) в половине героя — цифра вылезала (замер Figma-зеркала, 2026-12-15).
+     Колонка не уже самой цифры: min-inline-size: min-content + nowrap у значения. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sc-space-6) var(--sc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-lstats__item {
+  flex: 1 1 var(--sc-space-28);
+  min-inline-size: min-content;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-2);
+  padding-block-start: var(--sc-space-4);
+  border-block-start: var(--sc-line) solid var(--border);
+}
+
+.sc-lstats__value { margin: 0; white-space: nowrap; }
+
+.sc-lstats__label {
+  margin: 0;
+  color: var(--sc-neutral-600); /* мелкий текст на тёплом фоне: контраст ≥ 4.5 (CLAUDE.md) */
+}
+
+/* ---------- Нумерований ланцюжок ---------- */
+.sc-lsteps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-end: var(--sc-line) solid var(--border);
+}
+
+.sc-lsteps__item {
+  display: grid;
+  grid-template-columns: var(--sc-space-24) minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--sc-space-6);
+  padding-block: var(--sc-space-8);
+  border-block-start: var(--sc-line) solid var(--border);
+}
+
+.sc-lsteps__num {
+  margin: 0;
+  color: var(--sc-neutral-600);
+}
+
+.sc-lsteps__title,
+.sc-lsteps__text { margin: 0; }
+
+.sc-lsteps__text {
+  max-inline-size: var(--sc-measure);
+  color: var(--muted-foreground);
+}
+
+/* ---------- Сітка карток (как таблица B14: фон проступает в зазорах) ---------- */
+.sc-lcards {
+  --lcards-cols: 3;
+
+  display: grid;
+  grid-template-columns: repeat(var(--lcards-cols), minmax(0, 1fr));
+  gap: var(--hairline);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--sc-line) solid var(--border);
+  background: var(--border);
+}
+
+.sc-lcards--2 { --lcards-cols: 2; }
+.sc-lcards--4 { --lcards-cols: 4; }
+
+.sc-lcards__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--card-gap);
+  padding: var(--card-padding);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.sc-lcards__meta {
+  margin: 0;
+  color: var(--sc-neutral-600);
+}
+
+.sc-lcards__title { margin: 0; }
+
+.sc-lcards__text {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+/* Факт у картці (2026-12-16, замість блоку-в-блоці .sc-lnote): лінійна іконка
+   32×32 у стилі кита, текст праворуч від неї з відступом; без лінії, притиснуто
+   до низу картки, щоб у сусідніх картках ряду факти стояли на одній висоті.
+   ACF: products_levels → items → fact (textarea); іконка стала, у шаблоні. */
+.sc-lcards__fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sc-space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--card-gap); /* відступ від опису замість лінії (правка 2026-12-16) */
+}
+
+.sc-lcards__icon {
+  flex: none;
+  display: block;
+  inline-size: var(--sc-space-8);
+  block-size: var(--sc-space-8);
+  color: var(--card-foreground);
+}
+
+.sc-lcards__icon svg { display: block; inline-size: 100%; block-size: 100%; }
+
+.sc-lcards__fact-text {
+  max-inline-size: var(--sc-measure);
+  margin: 0;
+  color: var(--card-foreground);
+}
+
+.sc-lcards__fact-text strong { font-weight: var(--sc-weight-bold); }
+
+/* Логотип організації в картці (членство, «Дослідження» блок 7): одна висота, ширина за пропорцією */
+.sc-lcards__logo {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: var(--sc-space-20); /* 80 — однакова висота смуги логотипів */
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Пометка «очікується інфо» в драфті */
+.sc-lcards__text--pending { font-style: italic; }
+
+/* Картки-посилання (18 напрямків): вся плитка — ссылка */
+.sc-lcards--links .sc-lcards__item { padding: 0; }
+
+.sc-lcards__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--card-gap);
+  block-size: 100%;
+  padding: var(--card-padding);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--sc-dur) var(--sc-ease), color var(--sc-dur) var(--sc-ease);
+}
+
+.sc-lcards__link svg {
+  flex: none;
+  transform: rotate(-45deg);
+  transition: transform var(--sc-dur-arrow) var(--sc-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-lcards__link:hover { background: var(--accent); }
+  .sc-lcards__link:hover svg { transform: translateX(var(--sc-space-1)) rotate(-45deg); }
+}
+
+.sc-lcards__link:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: calc(-1 * var(--sc-focus-w));
+}
+
+.sc-lcards__link:active { background: var(--accent); }
+
+/* ---------- Таблица ---------- */
+.sc-ltable-wrap {
+  overflow-x: auto;
+  border-block: var(--sc-line) solid var(--border);
+}
+
+.sc-ltable {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: 400 var(--p-small-size) / var(--p-small-lh) var(--font-sans);
+}
+
+.sc-ltable caption {
+  padding-block-end: var(--sc-space-4);
+  text-align: start;
+  font: var(--h3-weight) var(--h3-size) / var(--h3-lh) var(--font-headings);
+  letter-spacing: var(--h3-ls);
+}
+
+.sc-ltable th,
+.sc-ltable td {
+  padding: var(--sc-space-4) var(--sc-space-6) var(--sc-space-4) 0;
+  border-block-start: var(--hairline) solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.sc-ltable thead th {
+  border-block-start: 0;
+  color: var(--sc-neutral-600);
+  font: var(--caption-weight) var(--caption-size) / var(--caption-lh) var(--font-headings);
+  letter-spacing: var(--caption-ls);
+  text-transform: uppercase;
+}
+
+.sc-ltable tbody th { font-weight: var(--sc-weight-medium); }
+
+/* Колонка номеров патентов — узкая, цифры ровно */
+.sc-ltable__num {
+  inline-size: var(--sc-space-28);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Виделений блок ---------- */
+.sc-lnote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-md);
+  padding: var(--card-padding);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.sc-lnote__title { margin: 0; }
+
+.sc-lnote .sc-lprose { max-inline-size: var(--sc-measure); }
+
+/* ---------- Картка документа: скан + реквізити текстом (ТЗ: скан без тексту не читають) ---------- */
+.sc-ldoc {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--sc-space-10);
+  align-items: start;
+  padding: var(--card-padding);
+  border: var(--sc-line) solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.sc-ldoc__scan {
+  margin: 0;
+  background: var(--muted);
+}
+
+.sc-ldoc__scan a { display: block; }
+
+.sc-ldoc__scan img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.sc-ldoc__scan a:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+.sc-ldoc__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-md);
+}
+
+.sc-ldoc__kicker {
+  margin: 0;
+  color: var(--sc-neutral-600);
+}
+
+.sc-ldoc__title { margin: 0; }
+
+.sc-ldoc__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  margin: 0;
+  font: 400 var(--p-small-size) / var(--p-small-lh) var(--font-sans);
+}
+
+.sc-ldoc__facts dt,
+.sc-ldoc__facts dd {
+  margin: 0;
+  padding-block: var(--sc-space-3);
+  border-block-start: var(--hairline) solid var(--border);
+}
+
+.sc-ldoc__facts dt {
+  padding-inline-end: var(--sc-space-6);
+  color: var(--sc-neutral-600);
+}
+
+/* Две ліцензії поряд */
+.sc-ldocs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.sc-ldocs .sc-ldoc { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Текст + кадр ---------- */
+.sc-lsplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sc-space-16);
+  align-items: start;
+}
+
+.sc-lsplit--reverse .sc-lsplit__media { order: -1; }
+
+.sc-lsplit__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-lg);
+}
+
+.sc-lmedia {
+  margin: 0;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.sc-lmedia img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.sc-lmedia--doc img {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* Полоса кадров лаборатории */
+.sc-lstrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sc-tile-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Цитата з портретом ---------- */
+.sc-lquote {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--sc-space-16);
+  align-items: center;
+  margin: 0;
+}
+
+.sc-lquote__photo {
+  margin: 0;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.sc-lquote__photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.sc-lquote__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-lg);
+  margin: 0;
+}
+
+.sc-lquote__text {
+  margin: 0;
+  max-inline-size: var(--sc-measure);
+}
+
+.sc-lquote__text strong { font-weight: var(--sc-weight-medium); }
+
+.sc-lquote__author {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-1);
+  font-style: normal;
+}
+
+.sc-lquote__name { margin: 0; }
+
+.sc-lquote__role {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+/* Акцент «Від мене. Для мене.» */
+.sc-laccent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-2);
+  padding-block-start: var(--sc-space-6);
+  border-block-start: var(--sc-line) solid var(--border);
+}
+
+.sc-laccent__title,
+.sc-laccent__text { margin: 0; }
+
+.sc-laccent__text { color: var(--muted-foreground); }
+
+/* ---------- Команда ---------- */
+.sc-lteam {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-lteam__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-4);
+}
+
+.sc-lteam__photo {
+  margin: 0;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.sc-lteam__photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1; /* квадрат, як фото лікарів на основних сторінках (2026-12-15) */
+  object-fit: cover;
+}
+
+.sc-lteam__name,
+.sc-lteam__role { margin: 0; }
+
+.sc-lteam__role { color: var(--muted-foreground); }
+
+/* ---------- До / після ---------- */
+.sc-lcases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-lcases__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+/* Слот фото до / після: пока кейсов нет — тёплая плашка с подписью, не заглушка-картинка */
+.sc-lcases__media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sc-tile-gap);
+  margin: 0;
+}
+
+.sc-lcases__slot {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 1 / 1;
+  padding: var(--sc-space-4);
+  background: var(--warm);
+  color: var(--sc-neutral-600);
+}
+
+.sc-lcases__title,
+.sc-lcases__meta,
+.sc-lcases__text { margin: 0; }
+
+.sc-lcases__meta { color: var(--sc-neutral-600); font-style: italic; }
+.sc-lcases__text { max-inline-size: var(--sc-measure); color: var(--muted-foreground); }
+.sc-lcases__text strong { color: var(--foreground); font-weight: var(--sc-weight-medium); }
+
+/* ---------- Публікації ---------- */
+.sc-lpubs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-10);
+}
+
+.sc-lpubs__group {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--sc-space-6);
+  padding-block-start: var(--sc-space-6);
+  border-block-start: var(--sc-line) solid var(--border);
+}
+
+.sc-lpubs__title { margin: 0; }
+
+.sc-lpubs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--p-small-size) / var(--p-small-lh) var(--font-sans);
+}
+
+/* ---------- Простий список установ ---------- */
+.sc-llist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-end: var(--hairline) solid var(--border);
+  font: 400 var(--p-size) / var(--p-lh) var(--font-sans);
+}
+
+.sc-llist > li {
+  padding-block: var(--sc-space-3);
+  border-block-start: var(--hairline) solid var(--border);
+}
+
+/* ---------- Банер Face Control 365 з формою ---------- */
+.sc-lfc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sc-space-16);
+  padding: var(--sc-space-16);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.sc-lfc__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-md);
+}
+
+.sc-lfc__kicker,
+.sc-lfc__title,
+.sc-lfc__text,
+.sc-lfc__soon { margin: 0; }
+
+.sc-lfc__kicker { color: var(--muted-foreground); }
+.sc-lfc__text { max-inline-size: var(--sc-measure); color: var(--muted-foreground); }
+.sc-lfc__soon { font-weight: var(--sc-weight-medium); }
+
+.sc-lfc__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-6);
+}
+
+.sc-lfc__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-2);
+}
+
+.sc-lfc__label {
+  color: var(--field-label);
+}
+
+.sc-lfc__input {
+  inline-size: 100%;
+  block-size: var(--field-height);
+  padding-inline: var(--field-padding-x);
+  border: var(--sc-line) solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+  color: var(--field-text);
+  font: 400 var(--p-size) / var(--p-lh) var(--font-sans);
+  transition: border-color var(--sc-dur-fast) var(--sc-ease), box-shadow var(--sc-dur-fast) var(--sc-ease);
+}
+
+.sc-lfc__input::placeholder { color: var(--field-placeholder); }
+
+.sc-lfc__input:focus-visible {
+  outline: none;
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 var(--sc-field-ring-w) var(--field-focus-ring);
+}
+
+.sc-lfc__input[aria-invalid="true"] { border-color: var(--field-border-error); }
+
+.sc-lfc__error {
+  margin: 0;
+  color: var(--field-text-error);
+  font: 400 var(--p-mini-size) / var(--p-mini-lh) var(--font-sans);
+}
+
+.sc-lfc__submit {
+  block-size: var(--field-height);
+  padding-inline: var(--control-padding-x);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  text-transform: uppercase;
+  font: var(--button-weight) var(--button-size) / var(--button-lh) var(--font-headings);
+  letter-spacing: var(--button-ls);
+  transition: background-color var(--sc-dur) var(--sc-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-lfc__submit:hover { background: var(--sc-primary-hover); }
+}
+
+.sc-lfc__submit:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+.sc-lfc__submit:active { background: var(--sc-primary-hover); }
+.sc-lfc__submit:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
+.sc-lfc__form[aria-busy="true"] .sc-lfc__submit { background: var(--muted); color: var(--muted-foreground); cursor: progress; }
+
+.sc-lfc__consent {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.sc-lfc__consent a { color: inherit; text-underline-offset: 0.2em; }
+
+/* Ссылка-кнопка в конце секции */
+.sc-llink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-space-3);
+  align-self: flex-start;
+  padding-block: var(--sc-space-2);
+  border-block-end: var(--sc-line) solid currentColor;
+  color: inherit;
+  text-decoration: none;
+  text-transform: uppercase;
+  font: var(--button-weight) var(--button-size) / var(--button-lh) var(--font-headings);
+  letter-spacing: var(--button-ls);
+}
+
+.sc-llink svg { transition: transform var(--sc-dur-arrow) var(--sc-ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-llink:hover svg { transform: translateX(var(--sc-space-1)); }
+}
+
+.sc-llink:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-lcards__link,
+  .sc-lcards__link svg,
+  .sc-llink svg,
+  .sc-lfc__input,
+  .sc-lfc__submit { transition: none; }
+}
+
+/* ---------- Телефон: один брейкпоинт, всё в колонку ---------- */
+@media (max-width: 640px) {
+  .sc-lsec__head,
+  .sc-lsplit,
+  .sc-lquote,
+  .sc-ldoc,
+  .sc-ldocs,
+  .sc-lfc,
+  .sc-lpubs__group { grid-template-columns: minmax(0, 1fr); }
+
+  .sc-lsplit--reverse .sc-lsplit__media { order: 0; }
+
+  .sc-lcards,
+  .sc-lcards--4 { --lcards-cols: 1; }
+  .sc-lcards--links { --lcards-cols: 2; }
+
+  .sc-lsteps__item { grid-template-columns: var(--sc-space-12) minmax(0, 1fr); }
+  .sc-lsteps__text { grid-column: 2; }
+
+  .sc-lteam,
+  .sc-lstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .sc-lcases { grid-template-columns: minmax(0, 1fr); }
+
+  .sc-lfc { padding: var(--card-padding); gap: var(--sc-space-8); }
+  .sc-lfc__submit { inline-size: 100%; }
+
+  .sc-ldoc__facts { grid-template-columns: minmax(0, 1fr); }
+  .sc-ldoc__facts dd { padding-block-start: 0; border-block-start: 0; }
+}
+
+/* ============================================================
+   Вкладки «З чим працює лабораторія» (.sc-ltabs) — 2026-12-16
+   Винесено зі статті: три технологічні рівні читаються як вибір, а не як
+   три екрани списку. Мова смуги — як у вкладок напрямку (sc-direction-tabs):
+   лінія по полю верстки, активна вкладка підкреслена. Механіка — lab.js.
+   Без JS список вкладок прихований (hidden), видно всі три панелі з H3.
+   ============================================================ */
+.sc-ltabs {
+  --ltabs-indicator-h: 3px;     /* як бігунок вкладок напрямку */
+  --ltabs-indicator-dur: 420ms; /* як --dtabs-indicator-dur */
+}
+
+.sc-ltabs__list {
+  position: relative; /* бігунок рахується від лінії вкладок */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sc-space-8);
+  border-block-end: var(--sc-line) solid var(--border);
+}
+
+.sc-ltabs__list[hidden] { display: none; }
+
+.sc-ltabs__tab {
+  margin-block-end: calc(-1 * var(--sc-line));
+  padding: var(--sc-space-4) 0;
+  border: 0;
+  border-block-end: var(--ltabs-indicator-h) solid transparent;
+  background: none;
+  color: var(--sc-neutral-600); /* мелкий текст на теплой смуге — контраст ≥ 4.5 */
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--sc-dur-fast) var(--sc-ease), border-color var(--sc-dur-fast) var(--sc-ease);
+}
+
+.sc-ltabs__tab[aria-selected="true"] {
+  border-block-end-color: var(--foreground);
+  color: var(--foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-ltabs__tab:hover { color: var(--foreground); }
+}
+
+.sc-ltabs__tab:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+.sc-ltabs__tab:active { color: var(--foreground); }
+
+/* Бігунок (2026-12-16): їде під вибрану вкладку, як у вкладок напрямку; при першій
+   появі лінії на екрані під'їжджає до сусідньої й повертається — натяк, що рівні
+   перемикаються (lab.js). Позицію ставить скрипт: --tab-x, --tab-y, --tab-w.
+   Вкладки можуть переноситись у два рядки, тому зсув і по вертикалі. Без скрипта
+   (або без цього span) лишається підкреслення самої вкладки. */
+.sc-ltabs__indicator {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--tab-w, 0);
+  block-size: var(--ltabs-indicator-h);
+  background: var(--foreground);
+  transform: translate(var(--tab-x, 0), var(--tab-y, 0));
+  pointer-events: none;
+}
+
+.sc-ltabs__list.sc-is-ready .sc-ltabs__indicator {
+  transition:
+    transform var(--ltabs-indicator-dur) var(--sc-ease-out-expo),
+    inline-size var(--ltabs-indicator-dur) var(--sc-ease-out-expo);
+}
+
+.sc-ltabs.sc-has-indicator .sc-ltabs__tab[aria-selected="true"] { border-block-end-color: transparent; }
+
+.sc-ltabs__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-lg);
+}
+
+.sc-ltabs__panel[hidden] { display: none; }
+
+.sc-ltabs__panel:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+.sc-ltabs__heading { margin: 0; }
+
+/* Зі скриптом назва рівня вже стоїть на вкладці — підзаголовок панелі прибираємо
+   (панель названа вкладкою через aria-labelledby) */
+.sc-ltabs.sc-is-ready .sc-ltabs__heading { display: none; }
+
+/* Вкладки йдуть одна за одною лише без скрипта — тоді між рівнями крок групи */
+.sc-ltabs:not(.sc-is-ready) .sc-ltabs__panel + .sc-ltabs__panel { margin-block-start: var(--stack-gap-lg); }
+
+/* ============================================================
+   Обладнання — текст + галерея (.sc-lgallery) — 2026-12-16
+   Темна, як стаття «Якість і безпека» над нею: та сама «ніч» --sc-ink-blue,
+   тож дві секції читаються однією смугою (верхній відступ галереї знято).
+   Стрічка — scroll-snap: гортається пальцем/тачпадом і без скрипта; стрілки,
+   лічильник і перегляд на весь екран (<dialog>) — lab.js.
+   ============================================================ */
+.sc-lgallery {
+  --lgallery-cols: 3;      /* кадрів у вікні на широкому екрані */
+  --lgallery-gap: var(--sc-space-2);
+  --lgallery-nav: var(--sc-space-12); /* 48: кнопка-стрілка, як у слайдерів кита */
+  --lgallery-interval: 5000ms;        /* автоперемикання; те саме число читає lab.js (як --science-interval) */
+  --lgallery-progress-h: 2px;         /* як --science-progress-h */
+}
+
+.sc-lgallery[data-theme="inverse"] {
+  --background: var(--sc-ink-blue);
+  --muted-foreground: var(--sc-white-alpha-60);
+}
+
+.sc-story[data-theme="inverse"] + .sc-lgallery[data-theme="inverse"] { padding-block-start: 0; }
+
+.sc-lgallery__viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.sc-lgallery__viewport::-webkit-scrollbar { display: none; }
+
+.sc-lgallery__track {
+  position: relative; /* offsetLeft кадрів — від стрічки (читає lab.js) */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--lgallery-cols) - 1) * var(--lgallery-gap)) / var(--lgallery-cols));
+  gap: var(--lgallery-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-lgallery__slide { scroll-snap-align: start; }
+
+.sc-lgallery__open {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--muted);
+  cursor: zoom-in;
+}
+
+.sc-lgallery__open img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transition: transform var(--sc-dur) var(--sc-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-lgallery__open:hover img { transform: scale(1.03); }
+}
+
+.sc-lgallery__open:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: calc(-1 * var(--sc-focus-w));
+}
+
+.sc-lgallery__open:active img { transform: scale(1.01); }
+
+.sc-lgallery__controls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sc-space-2);
+}
+
+/* Більше повітря над стрічкою (правка 2026-12-16): до кроку секції ще 32 */
+.sc-lgallery__viewport { margin-block-start: var(--sc-space-8); }
+
+/* Стрілки й під ними полоса-таймер, як у фактів FC365 (b08-science, Control/SliderNav
+   progress=on): полоса заповнюється за інтервал показу й перемикає кадр (lab.js).
+   Наведення чи фокус на галереї ставлять на паузу; при «зменшити рух» автоперемикання немає. */
+.sc-lgallery__navgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-sm);
+}
+
+.sc-lgallery__buttons {
+  display: flex;
+  gap: var(--sc-space-2);
+}
+
+.sc-lgallery__progress {
+  position: relative;
+  block-size: var(--lgallery-progress-h);
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.sc-lgallery__progress-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  background: var(--foreground);
+  transform: scaleX(var(--lgallery-fill, 0));
+  transform-origin: left center;
+}
+
+.sc-lgallery.sc-is-running .sc-lgallery__progress-bar {
+  transition: transform var(--lgallery-interval) linear;
+}
+
+.sc-lgallery__nav {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--lgallery-nav);
+  block-size: var(--lgallery-nav);
+  padding: 0;
+  border: var(--sc-line) solid var(--border);
+  background: none;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background-color var(--sc-dur-fast) var(--sc-ease), opacity var(--sc-dur-fast) var(--sc-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-lgallery__nav:hover:not(:disabled) { background: var(--muted); }
+}
+
+.sc-lgallery__nav:focus-visible {
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+.sc-lgallery__nav:active:not(:disabled) { background: var(--card); }
+
+.sc-lgallery__nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sc-lgallery__counter {
+  display: flex;
+  align-items: center;
+  block-size: var(--lgallery-nav); /* по центру кнопок, а не всієї групи з полосою */
+  margin: 0 0 0 auto;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Перегляд на весь екран: кадр по меншій стороні вікна, кнопки поверх */
+.sc-lgallery__dialog {
+  inline-size: 100vw;
+  max-inline-size: 100vw;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: var(--sc-space-16) var(--page-margin-x);
+  border: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.sc-lgallery__dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.sc-lgallery__dialog::backdrop { background: var(--sc-black-alpha-80); }
+
+.sc-lgallery__full {
+  display: block;
+  inline-size: min(100%, calc(100dvh - 2 * var(--sc-space-16)));
+  block-size: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.sc-lgallery__close,
+.sc-lgallery__dprev,
+.sc-lgallery__dnext { position: absolute; }
+
+.sc-lgallery__close { inset-block-start: var(--sc-space-4); inset-inline-end: var(--page-margin-x); }
+/* Стрілки — посередині висоти, по боках кадру (правка 2026-12-16: були в нижніх кутах) */
+.sc-lgallery__dprev,
+.sc-lgallery__dnext {
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+.sc-lgallery__dprev { inset-inline-start: var(--page-margin-x); }
+.sc-lgallery__dnext { inset-inline-end: var(--page-margin-x); }
+
+/* ---------- Колода на десктопі (2026-12-16) ----------
+   Ліворуч — кадр у фокусі, великий квадрат; наступні праворуч дедалі менші,
+   нижчі й розмитіші, ніби відходять углиб. Клік по кадру праворуч — він стає
+   фокусним; клік по фокусному — перегляд на весь екран. Попередні кадри
+   згортаються ліворуч, лента йде по колу. Режим вмикає lab.js лише ширше 640 px (класом
+   .sc-is-deck і data-deck на кадрах: 0 — фокус, 1, 2, far — далі, past, hidden — згорнуті);
+   на телефоні й без скрипта лишається стрічка зі scroll-snap. */
+.sc-lgallery.sc-is-deck {
+  /* Сторона фокусного кадру (правка 2026-12-16): до початку правої колонки шапки секції
+     (--lsec-head-cols 584fr 640fr, gap --sc-space-10) мінус зазор між кадрами —
+     наступний кадр стає рівно під лінію тексту. */
+  --lgallery-focus: calc((100cqi - var(--sc-space-10)) * 584 / 1224 + var(--sc-space-10) - var(--lgallery-gap));
+  --lgallery-blur: 3px;       /* крок розмиття на кожен кадр углиб */
+  --lgallery-deck-dur: var(--sc-dur-slow);
+}
+
+.sc-is-deck .sc-lgallery__viewport {
+  container-type: inline-size; /* cqi для розміру кадрів */
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+.sc-is-deck .sc-lgallery__track {
+  display: flex;
+  align-items: center;
+  block-size: var(--lgallery-focus); /* висота стрічки не стрибає, поки кадри міняються */
+  gap: 0;
+}
+
+.sc-is-deck .sc-lgallery__slide {
+  --s: 1;   /* частка від фокусного кадру */
+  --b: 0;   /* кроків розмиття */
+  flex: 0 0 auto;
+  inline-size: calc(var(--lgallery-focus) * var(--s));
+  margin-inline-end: var(--lgallery-gap);
+  transition:
+    inline-size var(--lgallery-deck-dur) var(--sc-ease-out-expo),
+    margin var(--lgallery-deck-dur) var(--sc-ease-out-expo),
+    opacity var(--lgallery-deck-dur) var(--sc-ease-out-expo);
+}
+
+/* Лента по колу (2026-12-16): порядок задає стан, а не місце в розмітці.
+   past — щойно пройдений, згортається ліворуч; hidden — решта, згорнуті праворуч
+   і звідти виростають. Так жоден видимий кадр не перестрибує через стрічку. */
+.sc-is-deck .sc-lgallery__slide[data-deck="past"]   { order: 0; }
+.sc-is-deck .sc-lgallery__slide[data-deck="0"]      { order: 1; }
+.sc-is-deck .sc-lgallery__slide[data-deck="1"]      { order: 2; --s: 0.52; --b: 1; opacity: 0.85; }
+.sc-is-deck .sc-lgallery__slide[data-deck="2"]      { order: 3; --s: 0.32; --b: 2; opacity: 0.7; }
+.sc-is-deck .sc-lgallery__slide[data-deck="far"]    { order: 4; --s: 0.2;  --b: 3; opacity: 0.55; }
+.sc-is-deck .sc-lgallery__slide[data-deck="hidden"] { order: 5; }
+.sc-is-deck .sc-lgallery__slide:is([data-deck="past"], [data-deck="hidden"]) {
+  --s: 0;
+  margin-inline-end: 0;
+  opacity: 0;
+  visibility: hidden; /* пройдені кадри не ловлять Tab */
+  transition:
+    inline-size var(--lgallery-deck-dur) var(--sc-ease-out-expo),
+    margin var(--lgallery-deck-dur) var(--sc-ease-out-expo),
+    opacity var(--lgallery-deck-dur) var(--sc-ease-out-expo),
+    visibility 0s linear var(--lgallery-deck-dur);
+}
+
+.sc-is-deck .sc-lgallery__open img {
+  filter: blur(calc(var(--lgallery-blur) * var(--b)));
+  transition:
+    transform var(--sc-dur) var(--sc-ease-out),
+    filter var(--lgallery-deck-dur) var(--sc-ease-out-expo);
+}
+
+/* Кадр углибині кличе до себе: курсор «вибрати», під курсором розмиття сходить */
+.sc-is-deck .sc-lgallery__slide:not([data-deck="0"]) .sc-lgallery__open { cursor: pointer; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-is-deck .sc-lgallery__slide:not([data-deck="0"]) .sc-lgallery__open:hover img { filter: none; }
+}
+
+/* ============================================================
+   Плитка-файл (.sc-lfile) — 2026-12-16, контурна з 2026-12-17
+   Скан документа для завантаження: контурна плитка на темній статті, ліворуч
+   мініатюра, у правому нижньому куті квадрат-кубик зі стрілкою вниз.
+   Під курсором (і з клавіатури) кубик псевдо-3D перекочується донизу:
+   контурна грань іде вниз, згори викочується світла грань, на якій стрілка
+   «падає» в лоток по колу. Після кліку lab.js на мить ставить .sc-is-done —
+   стрілку змінює галочка, грань синя дії.
+   Плитка живе в inverse-статті й бере її змінні (контур і текст світлі).
+   ACF: у частині статті — repeater files (file, thumb, name, meta).
+   ============================================================ */
+.sc-lfile {
+  --lfile-go: var(--sc-space-16);    /* 64: сторона кубика зі стрілкою */
+  --lfile-thumb: var(--sc-space-16); /* 64: ширина мініатюри, як --story-thumb-w */
+  --lfile-drop: 1.1s;                /* один цикл «падіння» стрілки */
+  --lfile-line: var(--sc-white-alpha-40);
+  --lfile-roll: var(--sc-dur-slow);  /* перекочування кубика */
+
+  display: grid;
+  grid-template-columns: var(--lfile-thumb) minmax(0, 1fr) var(--lfile-go);
+  align-items: center;
+  column-gap: var(--sc-space-6);
+  max-inline-size: var(--sc-measure);
+  padding-inline-start: var(--sc-space-6);
+  overflow: hidden;
+  border: var(--sc-line) solid var(--lfile-line);
+  background: transparent;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: transform var(--sc-dur) var(--sc-ease-out),
+              border-color var(--sc-dur-fast) var(--sc-ease);
+}
+
+.sc-lfile + .sc-lfile,
+.sc-story__part > .sc-lfile { margin: 0; }
+
+.sc-lfile__thumb {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-block: var(--sc-space-6);
+  transition: transform var(--sc-dur) var(--sc-ease-out);
+}
+
+/* Підпис: назва документа + рішення і формат (з тих самих даних, що в списку вище) */
+.sc-lfile__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-1);
+  padding-block: var(--sc-space-6);
+}
+
+.sc-lfile__name { font-weight: var(--sc-weight-bold); }
+.sc-lfile__meta { color: var(--sc-white-alpha-80); }
+
+/* Вікно кубика: перспектива тут, обрізання — щоб грані не вилазили за кут плитки */
+.sc-lfile__go {
+  display: block;
+  align-self: end;
+  inline-size: var(--lfile-go);
+  block-size: var(--lfile-go);
+  overflow: hidden;
+  border-inline-start: var(--sc-line) solid var(--lfile-line);
+  border-block-start: var(--sc-line) solid var(--lfile-line);
+  perspective: calc(var(--lfile-go) * 4);
+  transition: border-color var(--sc-dur-fast) var(--sc-ease);
+}
+
+.sc-lfile__cube {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--lfile-go) / -2)) rotateX(0deg);
+  transition: transform var(--lfile-roll) var(--sc-ease-out-expo);
+}
+
+.sc-lfile__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+}
+
+.sc-lfile__face--front { transform: translateZ(calc(var(--lfile-go) / 2)); }
+
+.sc-lfile__face--top {
+  transform: rotateX(90deg) translateZ(calc(var(--lfile-go) / 2));
+  background: var(--foreground);
+  color: var(--background);
+  transition: background-color var(--sc-dur-fast) var(--sc-ease),
+              color var(--sc-dur-fast) var(--sc-ease);
+}
+
+.sc-lfile__face svg { display: block; overflow: visible; }
+
+.sc-lfile__check { opacity: 0; }
+
+@keyframes sc-lfile-drop {
+  0%   { transform: translateY(0);     opacity: 1; }
+  45%  { transform: translateY(70%);   opacity: 0; }
+  46%  { transform: translateY(-70%);  opacity: 0; }
+  100% { transform: translateY(0);     opacity: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sc-lfile:hover { border-color: var(--foreground); }
+  .sc-lfile:hover .sc-lfile__go { border-color: var(--foreground); }
+  .sc-lfile:hover .sc-lfile__cube { transform: translateZ(calc(var(--lfile-go) / -2)) rotateX(-90deg); }
+  .sc-lfile:hover .sc-lfile__thumb { transform: translateY(calc(-1 * var(--sc-space-1))) rotate(-2deg); }
+  .sc-lfile:hover .sc-lfile__face--top .sc-lfile__arrow { animation: sc-lfile-drop var(--lfile-drop) var(--sc-ease-out) var(--lfile-roll) infinite; }
+}
+
+.sc-lfile:focus-visible {
+  border-color: var(--foreground);
+  outline: var(--sc-focus-w) solid var(--ring);
+  outline-offset: var(--sc-focus-offset);
+}
+
+.sc-lfile:focus-visible .sc-lfile__go { border-color: var(--foreground); }
+.sc-lfile:focus-visible .sc-lfile__cube { transform: translateZ(calc(var(--lfile-go) / -2)) rotateX(-90deg); }
+.sc-lfile:focus-visible .sc-lfile__face--top .sc-lfile__arrow { animation: sc-lfile-drop var(--lfile-drop) var(--sc-ease-out) var(--lfile-roll) infinite; }
+
+.sc-lfile:active { transform: scale(0.99); }
+
+/* Після кліку (і на дотик, де немає наведення): кубик повернутий, грань синя, галочка */
+.sc-lfile.sc-is-done .sc-lfile__cube { transform: translateZ(calc(var(--lfile-go) / -2)) rotateX(-90deg); }
+.sc-lfile.sc-is-done .sc-lfile__face--top { background: var(--sc-action); color: var(--sc-action-foreground); }
+.sc-lfile.sc-is-done .sc-lfile__arrow { animation: none; opacity: 0; }
+.sc-lfile.sc-is-done .sc-lfile__check { opacity: 1; transition: opacity var(--sc-dur-fast) var(--sc-ease); }
+
+/* Ліцензії йдуть одна за одною зі списками між ними — відступ як у абзаців статті */
+.sc-story__part > ul + .sc-lfile { margin-block-start: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-lfile .sc-lfile__arrow { animation: none !important; }
+  .sc-ltabs__tab,
+  .sc-lfile,
+  .sc-lfile__thumb,
+  .sc-lfile__cube,
+  .sc-ltabs__list.sc-is-ready .sc-ltabs__indicator,
+  .sc-is-deck .sc-lgallery__slide,
+  .sc-is-deck .sc-lgallery__open img,
+  .sc-lgallery__progress-bar,
+  .sc-lgallery__open img,
+  .sc-lgallery__nav { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .sc-lgallery { --lgallery-cols: 1.25; } /* край наступного кадру підказує, що стрічка гортається */
+  /* Стрічка до самого краю екрана (2026-12-17): обрізана по полю, наступний кадр здавався
+     обрубком. Вікно виходить за праве поле; ширина кадру рахується від екрана без полів
+     (vw: на телефоні смуги прокрутки немає), а відступ стрічки праворуч дає останньому кадру
+     доїхати до поля. Відсотки й cqi тут не годяться: вікно ширше за поле, а padding вікна
+     прокрутки WebKit у прокрутку не враховує (заміри 2026-12-17). */
+  /* --page-margin-x, а не --sc-pad-x: у --sc-pad-x є відсоток (50% − 720), у колонці сітки
+     max-content він невизначений і обнуляв кадри; на телефоні ця частина й так 0. */
+  .sc-lgallery__viewport { margin-inline-end: calc(var(--page-margin-x) * -1); }
+  .sc-lgallery__track {
+    inline-size: max-content;
+    grid-auto-columns: calc((100vw - var(--page-margin-x) * 2 - (var(--lgallery-cols) - 1) * var(--lgallery-gap)) / var(--lgallery-cols));
+    padding-inline-end: var(--page-margin-x);
+  }
+  .sc-ltabs__list { gap: 0 var(--sc-space-6); }
+  /* Перегляд на весь екран (2026-12-17): стрілки під кадром, по краях поля, а не поверх фото.
+     Кадр по центру екрана й завширшки з поле (100vw − 2 поля), тож низ кадру — 50% + пів-ширини. */
+  .sc-lgallery__dprev,
+  .sc-lgallery__dnext {
+    inset-block-start: calc(50% + (100vw - var(--page-margin-x) * 2) / 2 + var(--sc-space-4));
+    transform: none;
+  }
+}
+
+/* ============================================================
+   «Периметр» (.sc-lperim) — 2026-12-16
+   Три пункти «Чому власна лабораторія» в одній рамці: перший пункт каже
+   «біоматеріал не залишає периметр Інституту», рамка це й показує, замість
+   іконок із ТЗ. Лінію (SVG rect, pathLength=1) дорисовує lab.js при появі:
+   ставить sc-is-armed (лінія схована), потім sc-is-drawn (лінія біжить по контуру
+   від лівого верхнього кута за годинниковою стрілкою). Без JS — рамка одразу ціла.
+   ============================================================ */
+.sc-lperim {
+  --lperim-draw: 1.6s;   /* обхід контуру — повільніше за звичні переходи: це «жест» блоку */
+  --lperim-num-w: var(--sc-space-12);
+
+  position: relative;
+  max-inline-size: var(--sc-measure);
+}
+
+.sc-lperim__line {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible; /* штрих по краю рамки: половина назовні не обрізається */
+  pointer-events: none;
+}
+
+.sc-lperim__line rect {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.sc-lperim.sc-is-armed .sc-lperim__line rect { stroke-dashoffset: 1; }
+
+.sc-lperim.sc-is-armed.sc-is-drawn .sc-lperim__line rect {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--lperim-draw) var(--sc-ease);
+}
+
+/* Пункти проявляються слідом за лінією */
+.sc-lperim.sc-is-armed .sc-lperim__item { opacity: 0; }
+
+.sc-lperim.sc-is-armed.sc-is-drawn .sc-lperim__item {
+  opacity: 1;
+  transition: opacity var(--sc-dur-slow) var(--sc-ease);
+}
+
+.sc-lperim.sc-is-drawn .sc-lperim__item:nth-child(2) { transition-delay: calc(var(--lperim-draw) / 4); }
+.sc-lperim.sc-is-drawn .sc-lperim__item:nth-child(3) { transition-delay: calc(var(--lperim-draw) / 2); }
+
+.sc-lperim__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-lperim__item {
+  display: grid;
+  grid-template-columns: var(--lperim-num-w) minmax(0, 1fr);
+  column-gap: var(--sc-space-4);
+  row-gap: var(--sc-space-2);
+  padding: var(--card-padding);
+}
+
+.sc-lperim__item + .sc-lperim__item { border-block-start: var(--sc-line) solid var(--border); }
+
+.sc-lperim__icon {
+  grid-row: 1 / span 2;
+  display: block;
+  inline-size: var(--sc-space-8); /* 32 — як іконки «Що включає програма» (b03v2-includes) */
+  block-size: var(--sc-space-8);
+  color: var(--foreground);
+}
+
+.sc-lperim__icon svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.sc-lperim__title,
+.sc-lperim__text { grid-column: 2; margin: 0; }
+
+.sc-lperim__text { font: 400 var(--p-size) / var(--p-lh) var(--font-sans); }
+
+/* ============================================================
+   Вікно в лабораторію (.sc-lwindow) — 2026-12-16
+   Смуга на всю ширину між статтею й вкладками: три кадри по черзі
+   (повільне перетікання, ~6 с на кадр), рамка відстає від скролу (паралакс,
+   gsap-animations.js читає --lwindow-parallax), унизу — цифри на скримі.
+   Місце під відео — коментар у розмітці: .sc-lwindow__video стає поверх кадрів.
+   ============================================================ */
+.sc-lwindow {
+  --lwindow-h: min(100svh, 50rem);      /* висота смуги: екран, але не більше 800 */
+  --lwindow-parallax: var(--sc-space-20); /* 80: запас кадру зверху й знизу під повільний скрол */
+  --lwindow-cycle: 18s;                 /* три кадри × 6 с */
+  --lwindow-tint: var(--sc-blue-700);   /* відтінок відео */
+  --lwindow-tint-amount: 0.7;           /* частка: лишаємо трохи холодного блиску кадру */
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: var(--lwindow-h);
+  padding: var(--section-padding-y-tight) var(--sc-pad-x);
+  overflow: hidden;
+  background: var(--sc-ink-blue);
+  color: var(--foreground);
+  isolation: isolate;
+}
+
+.sc-lwindow *,
+.sc-lwindow *::before,
+.sc-lwindow *::after { box-sizing: border-box; }
+
+.sc-lwindow__media {
+  position: absolute;
+  inset-block-start: calc(var(--lwindow-parallax) * -1);
+  inset-inline: 0;
+  block-size: calc(100% + var(--lwindow-parallax) * 2);
+  z-index: -2;
+  will-change: transform;
+}
+
+.sc-lwindow__image,
+.sc-lwindow__video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Перетікання кадрів: одна анімація, зсув по задержці на третину циклу.
+   Кадр проявляється (0–6 %), стоїть з легким наїздом (до 40 %), гасне (до 46 %).
+   Наступний за DOM лежить вище, тому проявляється поверх попереднього.
+   Задержка мінус 6 %: перший кадр видно з першої миті, а не з нуля. */
+.sc-lwindow__image {
+  opacity: 0;
+  animation: sc-lwindow-fade var(--lwindow-cycle) linear infinite;
+}
+.sc-lwindow__image:nth-child(1) { animation-delay: calc(var(--lwindow-cycle) * -0.06); }
+.sc-lwindow__image:nth-child(2) { animation-delay: calc(var(--lwindow-cycle) * 0.2733); }
+.sc-lwindow__image:nth-child(3) { animation-delay: calc(var(--lwindow-cycle) * 0.6067); }
+
+@keyframes sc-lwindow-fade {
+  0%   { opacity: 0; transform: scale(1); }
+  6%   { opacity: 1; }
+  40%  { opacity: 1; }
+  46%  { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+.sc-lwindow__video { z-index: 1; }
+
+/* Фірмовий синій поверх відео (2026-12-17): режим color бере від шару відтінок і насиченість,
+   яскравість лишає з кадру — будь-який кадр петлі стає в гаммі blue-700. Лише коли відео
+   стартувало (video-lazy.js ставить data-video-started), фото під ним не фарбуємо. */
+.sc-lwindow__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--lwindow-tint);
+  mix-blend-mode: color;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sc-dur-slow) var(--sc-ease);
+}
+
+.sc-lwindow__media:has(.sc-lwindow__video[data-video-started])::after { opacity: var(--lwindow-tint-amount); }
+
+/* Скрим під текстом (повернуто 2026-12-17 на прохання): у петлі є світлі кадри (клітина, пара
+   кріосховища), і підписи на них губились. Текст угорі смуги, тож градієнт темний зверху
+   і сходить нанівець донизу, де лишається чисте відео. На телефоні текст займає майже всю
+   висоту — темна частина довша (змінні нижче, у media query). */
+.sc-lwindow {
+  /* Скрим фірмовим темно-синім, не чорним (2026-12-17): чорний поверх світлої пари давав сірий,
+     «запилений» тон. Синій тримає гаму відео й так само глушить світлі кадри під текстом. */
+  --lwindow-scrim-color: var(--sc-blue-800); /* чистий синій: ink-blue з домішкою майже чорного теж сірів */
+  --lwindow-scrim-top: color-mix(in srgb, var(--lwindow-scrim-color) 85%, transparent);
+  --lwindow-scrim-mid: color-mix(in srgb, var(--lwindow-scrim-color) 60%, transparent);
+  --lwindow-scrim-mid-at: 55%;
+  --lwindow-scrim-end-at: 90%;
+}
+
+.sc-lwindow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* над кадрами й відео (-2), під текстом */
+  background: linear-gradient(
+    to bottom,
+    var(--lwindow-scrim-top),
+    var(--lwindow-scrim-mid) var(--lwindow-scrim-mid-at),
+    color-mix(in srgb, var(--lwindow-scrim-color) 0%, transparent) var(--lwindow-scrim-end-at)
+  );
+  pointer-events: none;
+}
+
+/* Слоган і цифри — разом угорі смуги (2026-12-17); під ними простір для відео */
+.sc-lwindow { justify-content: flex-start; }
+
+.sc-lwindow__title {
+  max-inline-size: 24ch;
+  margin: 0 0 var(--sc-space-10);
+  color: var(--foreground);
+}
+
+.sc-lwindow__stats .sc-lstats__item { border-block-start-color: var(--sc-white-alpha-40); }
+/* Підписи — повний білий (2026-12-17): без скриму напівпрозорі губились на світлій парі відео */
+.sc-lwindow__stats .sc-lstats__label { color: var(--foreground); max-inline-size: 22ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-lwindow__image { animation: none; opacity: 0; }
+  .sc-lwindow__image:nth-child(1) { animation: none; opacity: 1; }
+  .sc-lperim__line rect,
+  .sc-lperim__item { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .sc-lwindow {
+    --lwindow-h: 36rem;
+    --lwindow-scrim-mid: color-mix(in srgb, var(--lwindow-scrim-color) 70%, transparent); /* нижній ряд цифр лягає на світлі клітини */
+    --lwindow-scrim-mid-at: 80%;
+    --lwindow-scrim-end-at: 100%;
+  }
+  .sc-lperim { --lperim-num-w: var(--sc-space-8); }
+}
+
+
+/* ============================================================
+   «Колода» (.sc-lstack) — «Чотири напрямки», 2026-12-16
+   Картки липнуть (position: sticky) на висоті зачіпки статті, кожна наступна —
+   на --lstack-step нижче, і при прокрутці наїжджає на попередню. Унизу лишається
+   стос, з якого видно краї всіх карток. Рух повністю від скролу, JS немає.
+   Відступ знизу дає стосу постояти, перш ніж весь список піде вгору.
+   ============================================================ */
+/* Префікс .sc-story__part > (2026-12-16): правило статті «.sc-story__part > ol» (0,1,1) давало колоді
+   відступ зліва 20 px, міру рядка й gap 4 — картки зсувались праворуч від тексту. */
+.sc-story__part > .sc-lstack,
+.sc-lstack {
+  --lstack-top: var(--sc-sticky-top);   /* на одній висоті з фразою-зачіпкою зліва */
+  /* Край попередньої картки, що лишається видно (2026-12-17): номер 01/02 з просвітом
+     під ним, як над ним — відступ картки + рядок номера + відступ картки (72 / 56 на телефоні).
+     Тож остання картка лягає під смужки номерів і стос не перекриває. */
+  --lstack-step: calc(var(--card-padding) * 2 + var(--caption-lh));
+  --lstack-h: calc(var(--sc-space-28) * 2); /* 224: одна висота для всіх карток, хоч скільки тексту — стос рівний */
+
+  /* Проміжок між картками в потоці = пауза на читання (2026-12-17, запит: «складаються зашвидко»).
+     Було 24: наступна картка закривала опис попередньої вже через ~130 px прокрутки. Тепер 3/4 висоти
+     картки (168 / 192 на телефоні) — на опис лишається близько третини екрана прокрутки.
+     Більше число — довша пауза; на точку розблокування стосу не впливає (вона рахується від кроків). */
+  --lstack-gap: calc(var(--lstack-h) * 0.75);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lstack-gap);
+  inline-size: 100%; /* на всю колонку статті, як фото (плиту не обмежуємо мірою рядка) */
+  max-inline-size: none;
+  margin: 0 0 var(--sc-space-16);
+  padding: 0;
+  list-style: none;
+  counter-reset: lstack;
+}
+
+.sc-lstack__card {
+  counter-increment: lstack;
+  position: sticky;
+  inset-block-start: var(--lstack-top);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-3);
+  block-size: var(--lstack-h);
+  overflow: hidden;
+  padding: var(--card-padding);
+  border: var(--sc-line) solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.sc-lstack__card:nth-child(2) { inset-block-start: calc(var(--lstack-top) + var(--lstack-step)); }
+.sc-lstack__card:nth-child(3) { inset-block-start: calc(var(--lstack-top) + var(--lstack-step) * 2); }
+
+/* Остання картка — точка розблокування (2026-12-17): вона доїжджає до свого місця під
+   смужкою 03 (верх стосу + 3 кроки) і саме з цієї миті весь стос іде вгору разом зі
+   сторінкою — без паузи, коли четверта лежить поверх трьох. Як: липка картка тримається,
+   доки її margin-box уміщається у списку; четверта остання в потоці, тож низ списку = її
+   низ. Нижній margin кожної з трьох (--lstack-hold) підібрано так, щоб усі відпустились
+   рівно тоді, коли четверта стала на місце; наступна картка тим самим від'ємним margin
+   повертає потік — відстані в прокрутці не змінюються. */
+/* Рахуємо від кінця (nth-last-child), тож працює для 2–4 карток: hold = кроків до останньої,
+   від'ємний margin-start = hold попередньої. */
+.sc-lstack__card:nth-last-child(4) { margin-block-end: calc(var(--lstack-step) * 3); }
+.sc-lstack__card:nth-last-child(3) { margin-block-end: calc(var(--lstack-step) * 2); }
+.sc-lstack__card:nth-last-child(2) { margin-block-end: var(--lstack-step); }
+.sc-lstack__card:nth-child(2):nth-last-child(3) { margin-block-start: calc(var(--lstack-step) * -3); }
+.sc-lstack__card:nth-child(2):nth-last-child(2) { margin-block-start: calc(var(--lstack-step) * -2); }
+.sc-lstack__card:nth-child(3):nth-last-child(2) { margin-block-start: calc(var(--lstack-step) * -2); }
+.sc-lstack__card:nth-child(2):last-child,
+.sc-lstack__card:nth-child(3):last-child,
+.sc-lstack__card:nth-child(4):last-child {
+  position: relative;
+  inset-block-start: auto;
+}
+/* 2 картки: hold першої = 1 крок, тож і повертаємо 1 (було −2: друга картка наїжджала на низ першої ще в потоці —
+   знайдено 2026-12-17 на research.html, де вперше зʼявились стоси з двох карток). */
+.sc-lstack__card:nth-child(2):last-child { margin-block-start: calc(var(--lstack-step) * -1); }
+.sc-lstack__card:nth-child(3):last-child,
+.sc-lstack__card:nth-child(4):last-child { margin-block-start: calc(var(--lstack-step) * -1); }
+
+.sc-lstack__card::before {
+  content: counter(lstack, decimal-leading-zero);
+  margin-block-end: auto; /* номер угорі, текст притиснутий до низу плити */
+  color: var(--sc-neutral-600);
+  font: var(--caption-weight) var(--caption-size) / var(--caption-lh) var(--font-headings);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-lstack__title,
+.sc-lstack__text { margin: 0; }
+
+.sc-lstack__text {
+  max-inline-size: var(--sc-measure); /* сама проза — в мірі рядка */
+  font: 400 var(--p-size) / var(--p-lh) var(--font-sans);
+}
+
+.sc-lstack__text--pending {
+  color: var(--sc-neutral-600);
+  font-style: italic;
+}
+
+/* Варіант з іконками (.sc-lstack--icons, 2026-12-17) — «Чому власна лабораторія»: замість номера
+   іконка 32 px (як у «Периметрі» / FC365), поруч заголовок; у стосі видно іконку й заголовок,
+   опис притиснутий донизу картки. Фон і поведінка — як у колоди з номерами. */
+.sc-story__part > .sc-lstack--icons,
+.sc-lstack--icons {
+  --lstack-icon: var(--sc-space-8);
+  --lstack-step: calc(var(--card-padding) * 2 + var(--lstack-icon)); /* 88 / 72 на телефоні */
+}
+
+.sc-lstack--icons .sc-lstack__card {
+  display: grid;
+  grid-template-columns: var(--lstack-icon) minmax(0, 1fr);
+  grid-template-rows: var(--lstack-icon) minmax(0, 1fr);
+  column-gap: var(--sc-space-4);
+  align-items: center;
+}
+
+.sc-lstack--icons .sc-lstack__card::before { content: none; }
+
+.sc-lstack__icon {
+  display: block;
+  inline-size: var(--lstack-icon);
+  block-size: var(--lstack-icon);
+}
+
+.sc-lstack__icon svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+/* Опис одразу під заголовком (2026-12-17, запит «поближче»): притиснутий донизу, він відривався
+   від заголовка на пів картки. Під стосом його все одно закриває наступна картка (крок = смужка
+   іконки), тож порожнє місце тепер унизу картки, а не між заголовком і текстом. */
+.sc-lstack--icons .sc-lstack__card { grid-template-rows: var(--lstack-icon) auto minmax(0, 1fr); }
+.sc-lstack--icons .sc-lstack__text { grid-column: 2; align-self: start; margin-block-start: var(--sc-space-4); }
+
+@media (max-width: 640px) {
+  /* Зачіпки зліва на телефоні немає — картки липнуть одразу під шапкою */
+  .sc-story__part > .sc-lstack,
+  .sc-lstack {
+    --lstack-top: calc(var(--header-h, 64px) + var(--sc-space-4));
+    --lstack-h: calc(var(--sc-space-28) * 2 + var(--sc-space-8)); /* 256: на вузькому екрані текст у 4 рядки */
+  }
+}
+
+
+/* ============================================================
+   «Результати, які видно» — модуль B06 з FC365 (b06-cases.css), 2026-12-17
+   Поки клініка не дала фото, у шторці — порожні плашки замість <img>: «після» — тон
+   картки, «до» — на крок темніше, щоб шторку було видно. Опис, якого ще чекаємо, — курсивом.
+   ============================================================ */
+.sc-cases__shot--slot { background: var(--muted); }
+.sc-cases__shot--before.sc-cases__shot--slot { background: color-mix(in srgb, var(--muted) 88%, var(--foreground)); }
+
+.sc-cases__note--pending {
+  color: var(--sc-neutral-600);
+  font-style: italic;
+}
+
+/* Вступ виділено (2026-12-17, запит): перший абзац після заголовка частин «Лабораторія» і «Cellness» —
+   крупніший кегль і лінія зліва. Абзац лишається звичайним <p> без класу (редактор CMS),
+   стиль за місцем: #why, #cellness — якорі частин, + p — перший абзац після заголовка.
+   Ще одна частина з виділеним вступом — додати її якір у :is(). */
+:is(#why, #cellness) > .sc-story__part-title + p:not([class]) {
+  font: var(--sc-weight-medium) var(--p-large-size) / var(--p-large-lh) var(--font-sans);
+  color: var(--foreground);
+  padding-inline-start: var(--sc-space-6);
+  border-inline-start: var(--sc-space-0_5) solid var(--sc-action);
+}
+
+/* ============================================================
+   .sc-lfacts — інфоблоки (2026-12-17, § Кріобанк)
+   Два блоки поруч: крупна цифра, шкала з зафарбованим відрізком, речення з тексту.
+   Відрізок шкали — частки --from/--to (0…1) з атрибута style, щоб редактор міняв їх разом з цифрою.
+   ============================================================ */
+.sc-story__part > .sc-lfacts,
+.sc-lfacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--sc-space-28) * 2)), 1fr));
+  gap: var(--sc-space-4);
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-lfacts__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-4);
+  padding: var(--card-padding);
+  border: var(--sc-line) solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.sc-lfacts__value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sc-space-2);
+  margin: 0;
+  white-space: nowrap;
+}
+.sc-lfacts__unit { color: var(--foreground); } /* секція темна (inverse): усе біле, 2026-12-17 */
+
+/* Кругова шкала (третя редакція 2026-12-17): дуга 270° із розривом унизу, у центрі символ.
+   Коло має pathLength=100 і повернуте на 135° — дуга починається знизу зліва; уся шкала = 75.
+   Зафарбована частина — stroke-dasharray з --len (атрибут style). */
+.sc-lfacts__ring {
+  --lfacts-ring: calc(var(--sc-space-28) * 1.5);  /* 168: діаметр */
+  position: relative;
+  display: block;
+  inline-size: var(--lfacts-ring);
+  block-size: var(--lfacts-ring);
+  align-self: center;                             /* шкала по центру плитки (2026-12-17); підписи виходять за коло з обох боків */
+  /* Шкала першою, цифра й речення під нею (2026-12-17, запит: «великі цифри — під графік»).
+     Знизу запас: підписи кінців дуги виходять за коло, без нього вони липли до цифри. */
+  order: -1;
+  margin-block: var(--sc-space-4) var(--sc-space-8);
+  color: var(--foreground);
+}
+.sc-lfacts__dial { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.sc-lfacts__track,
+.sc-lfacts__arc { stroke-width: 8; }
+.sc-lfacts__track { stroke: var(--muted); stroke-dasharray: 75 100; }
+.sc-lfacts__arc {
+  stroke: var(--sc-action);
+  stroke-dasharray: var(--len) 100;
+  transition: stroke-dashoffset calc(var(--sc-dur-slow) * 2.5) var(--sc-ease-out-expo);
+}
+/* «практично необмежено»: після 20 дуга триває пунктиром */
+.sc-lfacts__tail {
+  stroke: var(--sc-action);
+  stroke-width: 8;
+  stroke-dasharray: 2 4;
+  transition: opacity var(--sc-dur-slow) var(--sc-ease) calc(var(--sc-dur-slow) * 1.5);
+}
+.sc-lfacts__mark { stroke: currentColor; stroke-width: 1; }
+
+/* символ у центрі */
+.sc-lfacts__core {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sc-space-1);
+}
+
+/* підписи: початок і кінець дуги — під її кінцями; --out — зовні біля риски; --side — праворуч */
+.sc-lfacts__tick { position: absolute; white-space: nowrap; }
+.sc-lfacts__tick--start { inset-block-start: 88%; inset-inline-start: 19%; transform: translateX(-50%); }
+.sc-lfacts__tick--end   { inset-block-start: 88%; inset-inline-start: 81%; transform: translateX(-50%); }
+.sc-lfacts__tick--out {
+  inset-block-start: calc(var(--y) * 100%);
+  inset-inline-start: calc(var(--x) * 100%);
+  transform: translate(-100%, -100%);
+}
+.sc-lfacts__tick--side {
+  inset-block-start: calc(var(--y) * 100%);
+  inset-inline-start: calc(100% + var(--sc-space-2));
+  transform: translateY(-50%);
+}
+
+.sc-lfacts__text { margin: 0; max-inline-size: var(--sc-measure); }
+
+/* Поява (2026-12-17): lab.js ставить sc-is-armed (дуга схована), у вікні — sc-is-drawn (дуга біжить від початку).
+   Без скрипта й при reduced-motion класів немає — шкали стоять одразу. Друге коло — із затримкою. */
+.sc-lfacts.sc-is-armed .sc-lfacts__arc { stroke-dashoffset: var(--len); }
+.sc-lfacts.sc-is-drawn .sc-lfacts__arc { stroke-dashoffset: 0; }
+.sc-lfacts.sc-is-armed .sc-lfacts__tail { opacity: 0; }
+.sc-lfacts.sc-is-drawn .sc-lfacts__tail { opacity: 1; }
+.sc-lfacts__item + .sc-lfacts__item .sc-lfacts__arc { transition-delay: var(--sc-dur-fast); }
+@media (prefers-reduced-motion: reduce) {
+  .sc-lfacts__arc,
+  .sc-lfacts__tail { transition: none; }
+}
+
+/* Колода з довшими описами (.sc-lstack--tall, 2026-12-17) — «Що лабораторія вміє виготовляти» на research.html:
+   опис до чотирьох рядків, тож картка вища (280, на телефоні 336). Решта — як у колоди з номерами. */
+.sc-story__part > .sc-lstack--tall,
+.sc-lstack--tall { --lstack-h: calc(var(--sc-space-28) * 2.5); }
+@media (max-width: 640px) {
+  .sc-story__part > .sc-lstack--tall,
+  .sc-lstack--tall { --lstack-h: calc(var(--sc-space-28) * 3); }
+}
+/* заголовок групи над стосом — ближче до своєї колоди, ніж до попередньої */
+.sc-story__part > h3:not([class]) + .sc-lstack { margin-block-start: 0; }
+
+/* Плитка-файл без мініатюри й на світлому фоні (2026-12-17, «Інформаційний лист» на research.html):
+   --plain — дві колонки замість трьох; --light — лінії й другий рядок під світлу смугу
+   (базова плитка зроблена під темну статтю: білі лінії, білий напівпрозорий підпис). */
+.sc-lfile--plain { grid-template-columns: minmax(0, 1fr) var(--lfile-go); }
+.sc-lfile--light { --lfile-line: var(--border); }
+.sc-lfile--light .sc-lfile__meta { color: var(--sc-neutral-600); }
+
+/* Буллет у прозі блоків сторінки (.sc-lprose), 2026-12-17: той самий синій квадрат, що в статті
+   (b02v3-story.css) і в описах напрямків; була системна крапка. На темній смузі — світліший. */
+.sc-lprose > ul:not([class]) {
+  --lprose-bullet: var(--sc-blue-700);
+  padding-inline-start: 0;
+  list-style: none;
+}
+[data-theme="inverse"] .sc-lprose > ul:not([class]) { --lprose-bullet: var(--sc-blue-300); }
+.sc-lprose > ul:not([class]) > li {
+  --sc-bullet-w: var(--sc-space-2);
+  --sc-bullet-h: var(--sc-space-2);
+  position: relative;
+  padding-inline-start: calc(var(--sc-bullet-w) + var(--card-gap));
+}
+.sc-lprose > ul:not([class]) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc((var(--p-lh) - var(--sc-bullet-h)) / 2);
+  inline-size: var(--sc-bullet-w);
+  block-size: var(--sc-bullet-h);
+  background: var(--lprose-bullet);
+}
+
+/* Висота плитки-файла однакова з мініатюрою і без неї (2026-12-17, запит): мініатюра 64 × 88 (скан А4)
+   + поля 24 × 2 = 136. Довший підпис плитку розтягує, коротший — ні. */
+.sc-lfile { min-block-size: calc(var(--sc-space-28) + var(--sc-space-6)); }
+
+/* Переноси рядка в статтях лабораторії й досліджень — змістові («назва» / «опис» у пункті списку),
+   а не підгонка під десктопний рядок, тож на телефоні їх лишаємо (base.css там ховає всі <br>;
+   без цього «Клінічні дослідження» склеювалось із наступним реченням). 2026-12-17. */
+@media (max-width: 640px) {
+  .sc-lstory .sc-story__part br { display: inline; }
+}
+
+/* ============================================================
+   .sc-lgroup — стос із заголовком (2026-12-17, research.html «Що лабораторія вміє виготовляти»)
+   Заголовок групи липне на висоті зачіпки, картки — під ним; відпускається він тієї ж миті, що й стос.
+   Як: липкий елемент тримається, доки його margin-box уміщається в групі, а низ групи = низ останньої
+   картки. Тож нижній margin заголовка = проміжок + (n − 1) кроків + висота картки — рівно стільки
+   лишається від заголовка до низу групи, коли остання картка стала на місце. Стос тим самим
+   від'ємним margin повертається під заголовок. n (кількість карток) рахує :has().
+   Заголовок — один рядок (--lgroup-head = рядок H3); довший заголовок треба скоротити або додати рядок сюди.
+   ============================================================ */
+.sc-story__part > .sc-lgroup,
+.sc-lgroup {
+  --lgroup-top: var(--sc-sticky-top);
+  --lgroup-gap: var(--sc-space-6);
+  --lgroup-head: var(--h3-lh);
+  --lgroup-n: 2;
+  /* ті самі величини, що в .sc-lstack--tall: стос у групі їх успадковує (див. нижче) */
+  --lstack-step: calc(var(--card-padding) * 2 + var(--caption-lh));
+  --lstack-h: calc(var(--sc-space-28) * 2.5);
+  --lgroup-hold: calc((var(--lgroup-n) - 1) * var(--lstack-step) + var(--lstack-h));
+
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0 0 var(--sc-space-16);
+}
+.sc-lgroup:has(> .sc-lstack > :nth-child(3):last-child) { --lgroup-n: 3; }
+.sc-lgroup:has(> .sc-lstack > :nth-child(4):last-child) { --lgroup-n: 4; }
+
+.sc-lgroup__title {
+  position: sticky;
+  inset-block-start: var(--lgroup-top);
+  block-size: var(--lgroup-head);
+  margin: 0 0 calc(var(--lgroup-gap) + var(--lgroup-hold));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sc-lgroup > .sc-lstack {
+  --lstack-top: calc(var(--lgroup-top) + var(--lgroup-head) + var(--lgroup-gap));
+  --lstack-step: inherit;
+  --lstack-h: inherit;
+  margin-block: calc(var(--lgroup-hold) * -1) 0;
+}
+
+@media (max-width: 640px) {
+  .sc-story__part > .sc-lgroup,
+  .sc-lgroup {
+    --lgroup-top: calc(var(--header-h, 64px) + var(--sc-space-4));
+    --lstack-h: calc(var(--sc-space-28) * 3);
+  }
+}
+
+/* ============================================================
+   Команда — картки sc-ddoctors (2026-12-17)
+   Копія правил модуля з sc-direction-tabs.css (той файл на цю сторінку не підключаємо —
+   він тягне весь модуль вкладок напрямку). Змінюєте картку там — повторіть тут.
+   Модифікатор --4: чотири в ряд; на телефоні — одна під одною.
+   ============================================================ */
+.sc-ddoctors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section-gap) var(--sc-tile-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-ddoctors--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Планшет: три в ряд, як інші плитки на цій ширині (2026-12-17) */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .sc-ddoctors--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.sc-ddoctors__card { display: flex; flex-direction: column; gap: var(--grid-gap); }
+
+.sc-ddoctors__photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--muted);
+}
+
+.sc-ddoctors__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap-sm);
+  padding-inline-end: var(--sc-tile-text-inset);
+}
+
+.sc-ddoctors__rating { display: flex; align-items: center; gap: var(--card-gap); margin: 0; }
+.sc-ddoctors__stars { flex: none; display: block; }
+
+.sc-ddoctors__name { margin: 0; color: var(--foreground); }
+a.sc-ddoctors__name { text-decoration: underline; text-underline-position: from-font; }
+@media (hover: hover) and (pointer: fine) {
+  a.sc-ddoctors__name:hover { text-decoration: none; }
+}
+a.sc-ddoctors__name:focus-visible { outline: var(--sc-focus-w) solid var(--ring); outline-offset: var(--sc-focus-offset); }
+
+.sc-ddoctors__meta { margin: 0; color: var(--sc-neutral-600); }
+
+@media (max-width: 640px) {
+  .sc-ddoctors,
+  .sc-ddoctors--4 { grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); }
+}
+
+/* ============================================================
+   Smart Age Journal — дорожка анонсів перед футером (2026-12-17)
+   Розмітка — копія sections/sc-direction-articles.html, картки — .sc-mag__card (b17-magazine.css).
+   Правила нижче — копія з sc-direction-tabs.css (той файл сюди не підключаємо). Змінюєте там — повторіть тут.
+   ============================================================ */
+.sc-darticles-section {
+  box-sizing: border-box;
+  padding: var(--section-padding-y) var(--sc-pad-x);
+  background: var(--background);
+  color: var(--foreground);
+}
+.sc-darticles { display: flex; flex-direction: column; gap: var(--sc-head-gap); }
+.sc-darticles__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--section-gap); }
+.sc-darticles__title { margin: 0; }
+.sc-darticles__all {
+  flex: none;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sc-darticles__all:hover { text-decoration: none; }
+}
+.sc-darticles__all:focus-visible { outline: var(--sc-focus-w) solid var(--ring); outline-offset: var(--sc-focus-offset); }
+.sc-darticles__row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sc-tile-gap);
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .sc-darticles__row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--section-gap); }
+}
+@media (max-width: 640px) {
+  .sc-darticles__row { grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); }
+  .sc-darticles__head { flex-direction: column; align-items: flex-start; gap: var(--stack-gap-sm); }
+}
+
+/* Фото й таблиці статті — на всю ширину колонки (2026-12-17): у статті вони брали міру рядка
+   (--sc-measure), і на планшеті, де колонка ширша за міру, лишали порожню смугу праворуч.
+   Міра — для прози; кадр і таблиця її не потребують. Лише в статтях лабораторії й досліджень. */
+.sc-lstory .sc-story__part > figure,
+.sc-lstory .sc-story__part > table {
+  inline-size: 100%;
+  max-inline-size: none;
+}

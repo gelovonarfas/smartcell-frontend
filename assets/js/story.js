@@ -16,12 +16,17 @@
       отсчитывает интервал и переключает — та же механика, что у фактов B08.
 
    Тексты не трогаем: все фразы и симптомы лежат в разметке цельными узлами.
+   Кілька [data-story] на сторінці — кожна обробляється окремо (2026-12-16).
    ============================================================ */
 (function () {
   'use strict';
 
-  var root = document.querySelector('[data-story]');
-  if (!root) return;
+  /* Кілька статей на сторінці (лабораторія, 2026-12-16): кожна [data-story]
+     живе сама — своя зачіпка, своя інверсія. На FC365 і хабі стаття одна,
+     поведінка та сама. */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-story]'), init);
+
+  function init(root) {
 
   /* «Меньше движения» — самопроверка не листает симптомы сама */
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -183,5 +188,6 @@
     });
 
     render(); armBar(); schedule();
+  }
   }
 }());

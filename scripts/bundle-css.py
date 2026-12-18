@@ -44,6 +44,9 @@ CRITICAL = {
     '404': ['tokens', 'base', 'b00b-header', 'vm-category'],
     'vm-article': ['tokens', 'base', 'b00b-header', 'vm-article'],
     'vm-article-oblik': ['tokens', 'base', 'b00b-header', 'vm-article'],
+    # «Лабораторія» и «Дослідження» (драфт 2026-12-15): первый экран — герой направлений
+    'lab': ['tokens', 'base', 'b00b-header', 'sc-direction-hero'],
+    'research': ['tokens', 'base', 'b00b-header', 'sc-direction-hero'],
 }
 
 def minify(css):
