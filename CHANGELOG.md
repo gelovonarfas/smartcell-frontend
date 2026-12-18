@@ -6,6 +6,8 @@
 
 ## handoff-2 · в работе
 
+- **Дослідження, смуга з цифрами:** патентів 20, як у таблиці «Патенти» на цій сторінці й на lab.html (було 21 зі старого ТЗ героя). **файли:** research.html.
+
 - **Дослідження:** над футером блок «Читайте в Smart Age Journal» (копія sections/sc-direction-articles.html, як на lab.html). **файли:** research.html.
 
 - **Смуга з відео (lab, research):** заголовок на обох сторінках «SmartCell у цифрах» (на прохання замовника). **файли:** lab.html, research.html.
