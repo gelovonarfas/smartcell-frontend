@@ -1728,12 +1728,15 @@
   grid-template-columns: var(--lstack-num) minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
   column-gap: var(--sc-space-4);
-  align-items: baseline;
+  align-items: start;
 }
 
+/* Номер по центру першого рядка назви (2026-12-21): рядок номера = рядок h3, цифри по його середині.
+   Вирівнювання по базовій лінії (було) зсувало назву вниз — зверху в смужці ставало більше місця, ніж знизу. */
 .sc-lstack:not(.sc-lstack--icons) .sc-lstack__card::before {
   grid-row: 1;
   margin-block-end: 0;
+  line-height: var(--h3-lh);
 }
 
 .sc-lstack:not(.sc-lstack--icons) .sc-lstack__title { grid-column: 2; grid-row: 1; }
@@ -1954,8 +1957,10 @@
   --lgroup-gap: var(--sc-space-6);
   --lgroup-head: var(--h3-lh);
   --lgroup-n: 2;
-  /* ті самі величини, що в .sc-lstack--tall: стос у групі їх успадковує (див. нижче) */
-  --lstack-step: calc(var(--card-padding) * 2 + var(--caption-lh));
+  /* ті самі величини, що в .sc-lstack--tall: стос у групі їх успадковує (див. нижче).
+     Крок = смужка з назвою, як у колоді з номером і назвою (2026-12-21; було — рядок номера,
+     і в групі смужка під назвою виходила вужчою, ніж над нею). */
+  --lstack-step: calc(var(--card-padding) * 2 + var(--h3-lh));
   --lstack-h: calc(var(--sc-space-28) * 2.5);
   --lgroup-hold: calc((var(--lgroup-n) - 1) * var(--lstack-step) + var(--lstack-h));
 
@@ -1990,6 +1995,7 @@
   .sc-lgroup {
     --lgroup-top: calc(var(--header-h, 64px) + var(--sc-space-4));
     --lstack-h: calc(var(--sc-space-28) * 3);
+    --lstack-step: calc(var(--card-padding) * 2 + var(--h3-lh) * 2);
   }
 }
 
