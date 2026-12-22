@@ -1713,6 +1713,32 @@
 .sc-lstack--icons .sc-lstack__card { grid-template-rows: var(--lstack-icon) auto minmax(0, 1fr); }
 .sc-lstack--icons .sc-lstack__text { grid-column: 2; align-self: start; margin-block-start: var(--sc-space-4); }
 
+/* Номер і назва в одному рядку (2026-12-21, запит: «назва біля цифри, єдино в плитках»): у стосі видно
+   не лише 01/02, а й назву, як у колоді з іконками. Опис одразу під назвою, порожнє місце внизу картки.
+   Крок стосу = смужка з назвою (відступ + рядок h3 + відступ). На телефоні — два рядки назви:
+   довгі назви («Меланоцитарно-кератиноцитарна суспензія») переносяться. */
+.sc-story__part > .sc-lstack:not(.sc-lstack--icons),
+.sc-lstack:not(.sc-lstack--icons) {
+  --lstack-num: calc(var(--caption-size) * 2);
+  --lstack-step: calc(var(--card-padding) * 2 + var(--h3-lh));
+}
+
+.sc-lstack:not(.sc-lstack--icons) .sc-lstack__card {
+  display: grid;
+  grid-template-columns: var(--lstack-num) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: var(--sc-space-4);
+  align-items: baseline;
+}
+
+.sc-lstack:not(.sc-lstack--icons) .sc-lstack__card::before {
+  grid-row: 1;
+  margin-block-end: 0;
+}
+
+.sc-lstack:not(.sc-lstack--icons) .sc-lstack__title { grid-column: 2; grid-row: 1; }
+.sc-lstack:not(.sc-lstack--icons) .sc-lstack__text { grid-column: 2; grid-row: 2; margin-block-start: var(--sc-space-4); }
+
 @media (max-width: 640px) {
   /* Зачіпки зліва на телефоні немає — картки липнуть одразу під шапкою */
   .sc-story__part > .sc-lstack,
@@ -1720,6 +1746,8 @@
     --lstack-top: calc(var(--header-h, 64px) + var(--sc-space-4));
     --lstack-h: calc(var(--sc-space-28) * 2 + var(--sc-space-8)); /* 256: на вузькому екрані текст у 4 рядки */
   }
+  .sc-story__part > .sc-lstack:not(.sc-lstack--icons),
+  .sc-lstack:not(.sc-lstack--icons) { --lstack-step: calc(var(--card-padding) * 2 + var(--h3-lh) * 2); }
 }
 
 
