@@ -92,6 +92,21 @@
 .sc-lprose strong { font-weight: var(--sc-weight-medium); }
 .sc-lprose a:not([class]) { color: inherit; text-underline-offset: 0.2em; }
 
+/* ---------- Визнання: імʼя зліва, перелік справа (research.html, 2026-12-25) ----------
+   Колонки ті самі, що в шапці секції, тож перелік стоїть під вступом. */
+.sc-lmerits { border-block-end: var(--sc-line) solid var(--border); }
+
+.sc-lmerits__row {
+  display: grid;
+  grid-template-columns: var(--lsec-head-cols);
+  gap: var(--sc-space-6) var(--sc-space-10);
+  align-items: start;
+  padding-block: var(--sc-space-8);
+  border-block-start: var(--sc-line) solid var(--border);
+}
+
+.sc-lmerits__name { margin: 0; }
+
 /* ---------- Смуга цифр (як B08 «Наука, не хайп» на FC365): у героя не виносимо, 2026-12-15 ---------- */
 .sc-lstats {
   /* Ряд с переносом, а не сетка auto-fit: «3000+» кеглем stat (72) шире колонки
@@ -762,6 +777,7 @@
 /* ---------- Телефон: один брейкпоинт, всё в колонку ---------- */
 @media (max-width: 640px) {
   .sc-lsec__head,
+  .sc-lmerits__row,
   .sc-lsplit,
   .sc-lquote,
   .sc-ldoc,
